@@ -2,7 +2,7 @@
 
 Author: Ishan Darji (Stevens Institute of Technology)
 
-Measured data and analysis code behind the numbers and figures of the paper I. Darji, S. Kumar and Y.-P. Huang, *All-Optical Neural Network by First-Photon Detection* (the arXiv link will be added).
+Measured data and analysis code behind the numbers and figures of the paper I. Darji, S. Kumar and Y.-P. Huang, *All-Optical Neural Network by First-Photon Detection*, [arXiv:2611.35193](https://arxiv.org/abs/2611.35193).
 
 ## Contents
 
