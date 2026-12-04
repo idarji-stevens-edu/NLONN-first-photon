@@ -1,0 +1,5 @@
+variant,description,n_train,n_test,test_acc,test_se,train_acc
+like_to_like,"NLONN training images (150 unique) -> 450 test",150,450,51.4486,0.4559,55.1399
+all_to_450,"all 2/4/7 training images -> 450 test [plotted]",18065,450,53.4949,0.5912,54.2583
+fit_450,"450 test images as training and test (test-set fit)",450,450,54.4462,NaN,54.4462
+all_to_all,"all 2/4/7 training images -> all 3,042 test",18065,3042,54.3076,0.2328,54.2583

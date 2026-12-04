@@ -1,0 +1,10 @@
+line,train_acc,test_acc,note
+lens,44.2751985985161,40.3520083151667,"pixel rule from the 150 digits"
+fixed_filter,48.2392487435114,45.4169655949677,"zernike 1.00, 1.0 chosen on the 150 digits"
+object_plane_layer,53.2911752173633,48.4368380866121,"30 epochs chosen by 5-fold CV"
+object_plane_layer_30ep,53.2911752173633,48.4368380866121,"all 30 epochs, no early stopping"
+fourier_plane_layer,60.1594224098138,55.5859015541217,"29 epochs chosen by 5-fold CV"
+fourier_plane_layer_30ep,60.1640215444596,55.5878438554962,"all 30 epochs, no early stopping"
+purity_mask,NaN,43.3830406372666,"404 pixels, 1.26 % mean acceptance"
+trained_mask,NaN,47.5156678326419,"145 pixels, 0.3060 % mean acceptance"
+ideal_nlonn,79.0653565583452,71.8077268635885,"ten modes, trained on the 150 digits"

@@ -20,10 +20,19 @@ Measured data and analysis code behind the numbers and figures of the paper I. D
 
 ## Running
 
-1. In MATLAB, from `code/`, run `run_all.m` (about 2.5 h on a desktop PC) or any single script. `comparison_margins.m` reads the results of the other scripts, so run it after them.
+1. In MATLAB, from `code/`, run `run_all.m` (about 2.5 h on a desktop PC, plus about 3 h for its last section, the thesis comparisons) or any single script. `comparison_margins.m` reads the results of the other scripts, so run it after them.
 2. From `figures/`, run `python make_figures.py` (Figs. 3–11) and `python make_network_figure.py` (Fig. 1).
 
 The CSV files are committed, so step 2 works without step 1.
+
+## Versions
+
+| Tag | Matches |
+|---|---|
+| `v1` | the preprint, [arXiv:2611.35193v1](https://arxiv.org/abs/2611.35193v1) |
+| `thesis` | `v1` plus the like-to-like comparisons of the PhD thesis (Ch. 5 and App. C; see [code/README.md](code/README.md)) |
+
+`main` is the latest version; the journal version, which will also be arXiv v2, will be tagged `v2`. To get the data and code of a version, check out its tag, e.g. `git checkout v1`.
 
 ## Licence
 

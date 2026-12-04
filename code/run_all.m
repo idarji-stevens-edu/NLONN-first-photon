@@ -25,3 +25,11 @@ run('photon_number.m');
 run('comparison_margins.m');
 run('class_subset_choice.m');
 run('network_figure_data.m');
+
+%% Like-to-like comparisons on the NLONN's split (thesis Ch. 5, App. C): long-running, about 3 h more
+% Every model trained on the NLONN's 150 training digits and scored on the 450 test images; writes ../results/nlonn_split/.
+run('amplitude_map_baseline.m');
+run('nlonn_split_two_photon_check.m');
+run('nlonn_split_ideal.m');                  % after photon_number.m, whose CSV it reads
+run('nlonn_split_phase_layer_curves.m');
+run('nlonn_split_comparison.m');             % last: its loop variable 'run' hides MATLAB's run
