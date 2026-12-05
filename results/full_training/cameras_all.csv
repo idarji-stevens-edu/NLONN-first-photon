@@ -1,0 +1,4 @@
+line,accuracy_450,accuracy_all,note
+lens,41.3040065415388,42.1590751470543,"rule from all training images"
+fixed_filter,46.7586881445241,47.4015135652675,"zernike 1.00 (phi/pi), 1.0 (rho)"
+purity_mask,49.9167442952777,52.2724032238745,"43 pixels, purity 0.53-0.58, 0.87 % passing (450), acceptance chosen on training"

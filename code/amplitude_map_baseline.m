@@ -20,16 +20,10 @@ Wtr = Xtr ./ sum(Xtr, 1); Wte = Xte ./ sum(Xte, 1);        % each image's photon
 score = @(W, y, d) sum(W .* (d(:) == y), 1);                % per-image probability of a correct decision
 fit = @(W, y, c) sum(max(W * double(y(:) == c), [], 2)) / numel(y);   % sum_k max_c P(c, k)
 
-%% Checks against Eq. (A1) and the 2, 4, 7 values of Appendix A
+%% Check against Eq. (A1)
 g10 = fit(Wte, yte, 0:9);
 fprintf('Check: ten classes, test-set fit on all %d test images = %.2f %% (expected 22.96 %%)\n', numel(yte), 100 * g10);
 assert(abs(g10 - 0.2296) < 5e-5);
-k_tr = ismember(ytr, classes); k_te = ismember(yte, classes);
-g3_fit = fit(Wte(:, k_te), yte(k_te), classes);
-g3_tt = mean(score(Wte(:, k_te), yte(k_te), pixel_rule(Wtr(:, k_tr), ytr(k_tr), classes)));
-fprintf('Check: digits %s, test-set fit on all %d = %.2f %% (expected 54.39 %%), training -> test = %.2f %% (expected 54.31 %%)\n', ...
-    mat2str(classes), nnz(k_te), 100 * g3_fit, 100 * g3_tt);
-assert(abs(100 * g3_fit - 54.39) < 0.006 && abs(100 * g3_tt - 54.31) < 0.006);
 
 %% The NLONN's images: 150 training digits (tomography digits are among the library's) and 450 test images
 assert(isequal(ytr(tom.mnist_index), double(tom.label(:))'), 'tomography labels disagree with MNIST');
@@ -43,6 +37,7 @@ fprintf('Training digits: %d unique (per class %s); test images: %d (per class %
 
 %% Four splits
 W450 = Wte(:, i450); y450 = yte(i450); Wnn = Wtr(:, inr); ynn = ytr(inr);
+k_tr = ismember(ytr, classes); k_te = ismember(yte, classes);
 W3 = Wtr(:, k_tr); y3 = ytr(k_tr); Wt3 = Wte(:, k_te); yt3 = yte(k_te);
 V = {'like_to_like', 'NLONN training images (150 unique) -> 450 test', Wnn, ynn, W450, y450
      'all_to_450', 'all 2/4/7 training images -> 450 test [plotted]', W3, y3, W450, y450

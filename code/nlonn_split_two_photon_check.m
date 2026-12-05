@@ -1,6 +1,7 @@
 %% Diagnose the two-photon dip of the ideal NLONN with 150-digit kernels
 % Exact expected accuracies (no sampling) for k = 1, 2 using class shares S from (a) the 150 training
-% digits and (b) the 450 test images themselves (oracle), plus the share of exact ties at k = 2.
+% digits and (b) the 450 test images themselves (oracle), plus the share of exact ties at k = 2, and the same
+% two-photon accuracies split by kernel pair.
 clear; clc;
 cd(fileparts(mfilename('fullpath'))); addpath('functions');
 mn = load(fullfile('..', 'data', 'mnist', 'MNIST.mat'));
@@ -52,3 +53,22 @@ for src = {'150 training digits', '450 test images (oracle)'; shares(Ptr, ytr3),
     fprintf('Shares from %s: k=1 %.2f %% | k=2 %.2f %% | exact ties at k=2 %.2f %%\n', src{1}, 100 * a1 / n, 100 * a2 / n, 100 * ties / n);
     disp('   class shares S (rows: kernel naming 2, 4, 7; columns: class 2, 4, 7):'); disp(round(S, 3));
 end
+
+%% Two photons by kernel pair (exact, test-image probabilities)
+[~, row] = ismember(label, classes); n = numel(label);
+Str = shares(Ptr, ytr3); Ste = shares(Pte, label);
+same = sum(sum(Pte.^2 .* ((1:3)' == row), 1)) / n;       % both photons from the kernel naming the true class
+fprintf('Same-kernel pairs give %.2f %% correct\n', 100 * same);
+coin = 0; bayes = [0 0];
+for pr = [1 2; 1 3; 2 3]'
+    w = 2 * Pte(pr(1), :) .* Pte(pr(2), :);               % probability of this mixed pair, per image
+    coin = coin + sum(w .* ismember(row, pr)) / 2 / n;    % coin flip between the two named classes
+    [~, d1] = max(log(Str(pr(1), :)) + log(Str(pr(2), :)));
+    [~, d2] = max(log(Ste(pr(1), :)) + log(Ste(pr(2), :)));
+    bayes = bayes + [sum(w .* (row == d1)), sum(w .* (row == d2))] / n;
+    fprintf('Pair (%d, %d): %.1f %% of pairs | true class %d %.1f %%, %d %.1f %%, other %.1f %% | decision %d (training shares), %d (test shares)\n', ...
+        classes(pr(1)), classes(pr(2)), 100 * sum(w) / n, classes(pr(1)), 100 * sum(w .* (row == pr(1))) / n, ...
+        classes(pr(2)), 100 * sum(w .* (row == pr(2))) / n, 100 * sum(w .* ~ismember(row, pr)) / n, classes(d1), classes(d2));
+end
+fprintf('Two photons, coin flip on mixed pairs: %.2f %% | Bayes, training shares %.2f %%, test shares %.2f %%\n', ...
+    100 * (same + coin), 100 * (same + bayes(1)), 100 * (same + bayes(2)));

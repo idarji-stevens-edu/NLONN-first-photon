@@ -1,7 +1,6 @@
-%% Ideal NLONN on the NLONN's own split, plus the all-training-images best case
-% (1) Orders 0-10 trained on the 150 NLONN training digits, scored on the 450 test images (Fig. 5.10),
-%     with the order-3 training history (Fig. 5.9) and photon-number curve (Fig. 5.5).
-% (2) Order 3 trained on all training images of digits 2, 4, 7 (Appendix C best case).
+%% Ideal NLONN on the NLONN's own split
+% Ten modes (order <= 3) trained on the 150 NLONN training digits, scored on the 450 test images and on
+% all 3,042 test images of digits 2, 4, 7, with its photon-number curve on the 450.
 % Construction as in ideal_nlonn.m / nlonn_split_comparison.m. Writes ../results/nlonn_split/.
 clear; clc;
 cd(fileparts(mfilename('fullpath'))); addpath('functions');
@@ -17,7 +16,7 @@ ytr = double(mn.training.labels(:))'; yte = double(mn.test.labels(:))';
 idx = double(test.mnist_index(:))'; label = double(test.label(:))';
 itr = unique([double(tom.mnist_index(:))' double(lib.mnist_index(:))']);
 assert(numel(itr) == 150);
-ite = class_indices(yte, classes, Inf); iall = class_indices(ytr, classes, Inf);
+ite = class_indices(yte, classes, Inf);
 
 pm = model_params(); Nm = pm.N;
 [B, midx] = crystal_kernels(pm);
@@ -27,35 +26,21 @@ g = exp(-(pm.X.^2 + pm.Y.^2) / pm.signal_w0^2); g = g(:) / norm(g(:));
 [Xte, yte3, ite3] = gray(mn.test, ite);
 [~, pos] = ismember(idx, ite3); assert(all(pos > 0) && isequal(yte3(pos), label));
 
-%% (1) 150 NLONN digits, orders 0-10
+%% Ten modes, trained on the 150 NLONN digits
 [Xtr, ytr3] = gray(mn.training, itr);
 [K, st] = basis(Xtr, Xte, map, g, B, Nm);
-Atr = st(Xtr); Ate = st(Xte);
-ks = 0:10; n_modes = zeros(size(ks)); acc450 = n_modes; accall = n_modes; acctr = n_modes; click450 = n_modes; clickall = n_modes;
-for t = 1:numel(ks)
-    c = find(sum(midx, 2) <= ks(t)); n_modes(t) = numel(c);
-    Gtr = K(:, c)' * Atr; Gte = K(:, c)' * Ate;
-    if numel(c) == 1
-        acc450(t) = 1 / 3; accall(t) = 1 / 3; acctr(t) = 1 / 3;
-        clickall(t) = mean(abs(Gte).^2); click450(t) = mean(abs(Gte(pos)).^2); continue
-    end
-    [V, hist] = fit_kernels(Gtr, ytr3, classes);
-    Pt = abs(V' * Gte).^2; pc = first_click_prob(Pt, yte3, classes);
-    acctr(t) = mean(first_click_prob(abs(V' * Gtr).^2, ytr3, classes));
-    acc450(t) = mean(pc(pos)); accall(t) = mean(pc);
-    click450(t) = mean(sum(Pt(:, pos), 1)); clickall(t) = mean(sum(Pt, 1));
-    fprintf('150 digits, order <= %2d (%2d modes): training %.2f %% | 450 test %.2f %% | all %d test %.2f %% | click %.4f %% (450)\n', ...
-        ks(t), n_modes(t), 100 * acctr(t), 100 * acc450(t), numel(yte3), 100 * accall(t), 100 * click450(t));
-    if ks(t) == 3
-        writetable(table((0:numel(hist) - 1)', hist(:), 'VariableNames', {'step', 'training_accuracy'}), ...
-            fullfile(out, 'ideal_nlonn_training_150.csv'));
-        P_test = Pt(:, pos) ./ sum(Pt(:, pos), 1);
-        P_train = abs(V' * Gtr).^2; P_train = P_train ./ sum(P_train, 1);
-    end
-end
-writetable(table(ks(:), n_modes(:), 100 * acctr(:), 100 * acc450(:), 100 * accall(:), click450(:), clickall(:), ...
-    'VariableNames', {'max_order', 'n_modes', 'train_acc', 'accuracy_450', 'accuracy_all', 'click_450', 'click_all'}), ...
-    fullfile(out, 'ideal_nlonn_orders_150.csv'));
+c = find(sum(midx, 2) <= 3);
+Gtr = K(:, c)' * st(Xtr); Gte = K(:, c)' * st(Xte);
+V = fit_kernels(Gtr, ytr3, classes);
+Pt = abs(V' * Gte).^2; pc = first_click_prob(Pt, yte3, classes);
+acctr = mean(first_click_prob(abs(V' * Gtr).^2, ytr3, classes));
+fprintf('150 digits, order <= 3 (%d modes): training %.2f %% | 450 test %.2f %% | all %d test %.2f %% | click %.4f %% (450)\n', ...
+    numel(c), 100 * acctr, 100 * mean(pc(pos)), numel(yte3), 100 * mean(pc), 100 * mean(sum(Pt(:, pos), 1)));
+writetable(table(numel(c), 100 * acctr, 100 * mean(pc(pos)), 100 * mean(pc), mean(sum(Pt(:, pos), 1)), mean(sum(Pt, 1)), ...
+    'VariableNames', {'n_modes', 'train_acc', 'accuracy_450', 'accuracy_all', 'click_450', 'click_all'}), ...
+    fullfile(out, 'ideal_nlonn_150.csv'));
+P_test = Pt(:, pos) ./ sum(Pt(:, pos), 1);
+P_train = abs(V' * Gtr).^2; P_train = P_train ./ sum(P_train, 1);
 
 %% Photon-number curve of the ideal NLONN with the 150-digit kernels (as photon_number.m, seed 7)
 pk = [1 2 3 4 5 7 10 15 20 30 50 70 100]; n = numel(label); n_rep = 2000;
@@ -79,17 +64,6 @@ T = table(pk(:), M.nlonn, M.nlonn_err, 100 * mean(acc_id, 1)', 100 * std(acc_id,
     'VariableNames', {'photons', 'nlonn', 'nlonn_err', 'ideal_nlonn', 'ideal_nlonn_err'});
 writetable(T, fullfile(out, 'photon_number_150.csv'));
 fprintf('Ideal NLONN (150-digit kernels) by photons %s: %s\n', mat2str(pk), mat2str(round(1000 * mean(acc_id, 1)) / 10));
-
-%% (2) Best case: order 3 trained on all training images
-[Xtr, ytr3] = gray(mn.training, iall);
-[K, st] = basis(Xtr, Xte, map, g, B, Nm);
-c = find(sum(midx, 2) <= 3);
-Gtr = K(:, c)' * st(Xtr); Gte = K(:, c)' * st(Xte);
-V = fit_kernels(Gtr, ytr3, classes);
-Pt = abs(V' * Gte).^2; pc = first_click_prob(Pt, yte3, classes);
-fprintf('All %d training images, order <= 3: training %.2f %% | 450 test %.2f %% | all %d test %.2f %% | click %.4f %% (450), %.4f %% (all)\n', ...
-    numel(iall), 100 * mean(first_click_prob(abs(V' * Gtr).^2, ytr3, classes)), 100 * mean(pc(pos)), numel(yte3), ...
-    100 * mean(pc), 100 * mean(sum(Pt(:, pos), 1)), 100 * mean(sum(Pt, 1)));
 fprintf('Done in %.1f min\n', toc(t0) / 60);
 
 %% ---------------------------------------------------------------------------------------------
@@ -104,10 +78,10 @@ function [K, st] = basis(Xtr, Xte, map, g, B, Nm)
     K = full(Bk' * conj(B)) / norm(B(:, 1));
 end
 
-function [V, hist] = fit_kernels(Gtr, y, classes)
+function V = fit_kernels(Gtr, y, classes)
     V0 = complex(zeros(size(Gtr, 1), numel(classes)));
     for j = 1:numel(classes), a = Gtr(:, y == classes(j)); [U, ~] = eigs(a * a', 1); V0(:, j) = U; end
-    [V, hist] = optimise_race_kernels(Gtr, y, V0, 1500);
+    V = optimise_race_kernels(Gtr, y, V0, 1500);
 end
 
 function [Xg, yg, ii] = gray(D, ii)
