@@ -2,7 +2,7 @@
 
 ## Numbers
 
-Run each script from this folder in MATLAB. Each prints the numbers below and writes its CSV files to `../results/`. The slow scripts are `object_plane_phase_layer.m` (~25 min), `fourier_plane_phase_layer.m` (~45 min) and `masked_cameras.m` (~1 h).
+Run each script from this folder in MATLAB. Each prints the numbers below and writes its CSV files to `../results/`. Each script has a Python counterpart of the same name in [`../python/`](../python/README.md). The slow scripts are `object_plane_phase_layer.m` (~25 min), `fourier_plane_phase_layer.m` (~45 min) and `masked_cameras.m` (~1 h).
 
 | Paper | Number | Script |
 |---|---|---|
