@@ -22,7 +22,7 @@ Measured data and analysis code behind the numbers and figures of the paper I. D
 
 ## Running
 
-1. In MATLAB, from `code/`, run `run_all.m` (about 2.5 h on a desktop PC, plus about 5 h for its last two sections, the thesis comparisons) or any single script. `comparison_margins.m` reads the results of the other scripts, so run it after them.
+1. In MATLAB, from `code/`, run `run_all.m` (about 2.5 h on a desktop PC, plus about 5 h for its last two sections, the full-training and like-to-like comparisons) or any single script. `comparison_margins.m` and `paper_margins.m` read the results of the other scripts, so run them after those.
 2. From `figures/`, run `python make_figures.py` (Figs. 3–11) and `python make_network_figure.py` (Fig. 1).
 
 The CSV files are committed, so step 2 works without step 1.
@@ -36,7 +36,7 @@ Without MATLAB, run `python run_all.py` from `python/` instead of step 1. It wri
 | `v1` | the preprint, [arXiv:2611.35193v1](https://arxiv.org/abs/2611.35193v1) |
 | `thesis` | `v1` plus the comparisons of the PhD thesis: every model trained on all training images (Ch. 5) and on the NLONN's own training digits (App. C); see [code/README.md](code/README.md); and the Python port in `python/` |
 
-`main` is the latest version; the journal version, which will also be arXiv v2, will be tagged `v2`. To get the data and code of a version, check out its tag, e.g. `git checkout v1`.
+`main` is the latest version and matches the current manuscript: the models in the paper's comparisons are trained on all training images, as in the thesis, and Fig. 4 adds the camera for amplitude-encoded digits and its bound. The journal version, which will also be arXiv v2, will be tagged `v2`. To get the data and code of a version, check out its tag, e.g. `git checkout v1`.
 
 ## Licence
 

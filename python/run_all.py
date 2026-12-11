@@ -24,7 +24,8 @@ SECTIONS = [
     ('Full-training comparisons (thesis Ch. 5, App. C): long-running', True,
      ['full_training_ideal',                 # after photon_number, whose CSV it reads
       'full_training_cameras', 'full_training_trained_mask', 'full_training_ten_class', 'full_training_ten_class_orders',
-      'full_training_margins']),             # after three_class_order3 and fourier_plane_phase_layer, whose CSVs it reads
+      'full_training_margins',               # after three_class_order3 and fourier_plane_phase_layer, whose CSVs it reads
+      'paper_margins']),                     # after full_training_cameras and full_training_trained_mask, whose CSVs it reads
     ('Like-to-like comparisons on the NLONN\'s split (thesis App. C)', False,
      ['amplitude_map_baseline', 'nlonn_split_two_photon_check', 'nlonn_split_ideal']),   # nlonn_split_ideal after photon_number
     ('Like-to-like comparisons on the NLONN\'s split (thesis App. C): long-running', True, ['nlonn_split_comparison']),

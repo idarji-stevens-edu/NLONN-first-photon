@@ -26,7 +26,7 @@ run('comparison_margins.m');
 run('class_subset_choice.m');
 run('network_figure_data.m');
 
-%% Full-training comparisons (thesis Ch. 5, App. C): long-running, about 3 h; the trained mask needs about 5 GB of memory
+%% Full-training comparisons (paper; thesis Ch. 5, App. C): long-running, about 3 h; the trained mask needs about 5 GB of memory
 % Every model fitted on all training images (digits 2, 4, 7, and ten classes); writes ../results/full_training/.
 run('full_training_ideal.m');                % after photon_number.m, whose CSV it reads
 run('full_training_cameras.m');
@@ -34,6 +34,7 @@ run('full_training_trained_mask.m');
 run('full_training_ten_class.m');
 run('full_training_ten_class_orders.m');
 run('full_training_margins.m');              % after three_class_order3.m and fourier_plane_phase_layer.m, whose CSVs it reads
+run('paper_margins.m');                      % after full_training_cameras.m and full_training_trained_mask.m, whose CSVs it reads
 
 %% Like-to-like comparisons on the NLONN's split (thesis App. C): long-running, about 2 h more
 % Every model trained on the NLONN's 150 training digits and scored on the 450 test images; writes ../results/nlonn_split/.

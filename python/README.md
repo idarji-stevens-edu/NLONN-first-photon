@@ -15,7 +15,8 @@ From this folder:
 1. `python run_all.py` runs every script in the order of `../code/run_all.m`, each in its own process, then `check_against_matlab.py`. With `--quick` it skips the long-running sections (phase layers, masked cameras and thesis comparisons) and the scripts that read their results. The run order matters in the same places as in MATLAB:
    - `comparison_margins.py` runs after the phase layers, the cameras and `ideal_nlonn.py`;
    - `full_training_ideal.py` and `nlonn_split_ideal.py` run after `photon_number.py`;
-   - `full_training_margins.py` runs after `three_class_order3.py` and `fourier_plane_phase_layer.py`.
+   - `full_training_margins.py` runs after `three_class_order3.py` and `fourier_plane_phase_layer.py`;
+   - `paper_margins.py` runs after `three_class_order3.py`, `full_training_cameras.py` and `full_training_trained_mask.py`.
 2. Any single script runs on its own, e.g. `python three_class_order3.py`, provided the scripts whose CSV files it reads have run.
 3. `python check_against_matlab.py [file ...]` prints, for each file, the largest difference per column and whether it is within tolerance.
 
@@ -27,7 +28,7 @@ The figures are drawn from `../results/` by `../figures/make_figures.py`, unchan
 
 Exact (largest difference ≤ 1e-10, in the CSV's own units): every file of the bench scoring (`three_class_order3`, `accuracy_vs_mode_order`, `ten_class_order2`, `photon_number`), the tomography (`tomography_*.csv`), the lens camera and fixed filters, the purity-ranked mask, the ideal NLONN at every mode order and its training history (`ideal_nlonn_*`, `full_training/ideal_nlonn_*`, `nlonn_split/ideal_nlonn_150.csv`), the photon-number curves, the full-training cameras and ten-class models, the amplitude-encoding baseline, every model of the like-to-like comparison (`nlonn_split/comparison.csv`: lens, fixed filter, both phase layers, both masks and the ideal NLONN, which start from no random draws and agree to 3e-11) and `network_figure.mat`. The ideal NLONN's optimiser is deterministic, and it agrees to about 1e-13.
 
-The scripts that only print give the same numbers to every printed digit: `pixel_bound` (22.96 / 54.39 %), `reference_drift_flags` (0/3,150, 57/4,950, 13/7,200, 0/4,000), `crystal_model` (45.5 µm waist, Δk = 66.3 m⁻¹), `tomography_and_design` (coherence median 0.894, IQR 0.873–0.908; measured/predicted 0.21–1.35, median 0.80) and `nlonn_split_two_photon_check` (70.68 / 72.93 / 71.81 %, 57.49 %).
+The scripts that only print give the same numbers to every printed digit: `pixel_bound` (22.96 / 54.39 %), `reference_drift_flags` (0/3,150, 57/4,950, 13/7,200, 0/4,000), `crystal_model` (45.5 µm waist, Δk = 66.3 m⁻¹), `paper_margins` (+9.5 / +7.1 pp over the π filter, +6.3 / +2.4 pp over the masked cameras, 44.3 %, 0.40, 84.2 %), `tomography_and_design` (coherence median 0.894, IQR 0.873–0.908; measured/predicted 0.21–1.35, median 0.80) and `nlonn_split_two_photon_check` (70.68 / 72.93 / 71.81 %, 57.49 %).
 
 Within tolerance:
 

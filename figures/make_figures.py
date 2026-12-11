@@ -89,28 +89,41 @@ def fig_confusion(out='fig3_confusion'):
 
 def fig_comparison(out='fig4_comparison'):
     """Fig. 4: accuracy of the NLONN (measured, filled, 1 sigma) compared to single-photon detection after linear
-    optics (simulated, hollow) on the same 450 test images; dashed line the random guess (comparison.csv)."""
-    v = {r['line']: r for r in read_csv('comparison.csv')}
+    optics (simulated, hollow) on the same 450 test images. Vertical lines: bounds for position detection without
+    self-interference, phase-encoded (dashed, random guess) and amplitude-encoded digits (dotted, the lookup fitted
+    to the 450 test images). Measured values and phase layers from comparison.csv; the fixed filter, ideal NLONN and
+    amplitude-encoded camera, trained on all training images, from full_training/ and nlonn_split/."""
+    v = {r['line']: (float(r['acc']), float(r['err']), r['measured'] == '1') for r in read_csv('comparison.csv')}
+    cam = {r['line']: float(r['accuracy_450']) for r in read_csv('full_training/cameras_all.csv')}
+    amp = {r['variant']: float(r['test_acc']) for r in read_csv('nlonn_split/amplitude_map_baseline.csv')}
+    ideal = {int(r['max_order']): float(r['accuracy_450']) for r in read_csv('full_training/ideal_nlonn_orders_all.csv')}
+    v.update(fixed_pi_filter=(cam['fixed_filter'], 0, False), amplitude_camera=(amp['all_to_450'], 0, False),
+             ideal_nlonn=(ideal[3], 0, False))
+    bound = amp['fit_450']
     rows = [  # label, key, NLONN
         ('Lens', 'lens', False),
         (r'Fixed $\pi$ phase filter', 'fixed_pi_filter', False),
         ('Object-plane phase\nlayer + lens', 'object_plane_layer', False),
+        ('Amplitude-encoded\ncamera', 'amplitude_camera', False),
         ('NLONN, repeated\nsingle-shot trials', 'nlonn_trials', True),
         ('NLONN, single shot', 'nlonn_single_shot', True),
         ('Fourier-plane\nphase layer', 'fourier_plane_layer', False),
         ('Ideal NLONN\n(ten-mode model)', 'ideal_nlonn', True)]
-    fig, ax = plt.subplots(figsize=(COL1, 2.45))
+    fig, ax = plt.subplots(figsize=(COL1, 2.75))
     n = len(rows)
     for k, (lab, key, nl) in enumerate(rows):
-        a, e, meas = float(v[key]['acc']), float(v[key]['err']), v[key]['measured'] == '1'
+        a, e, meas = v[key]
         yk = k; c = BLUE if meas else ORANGE                  # lens at the bottom, ideal NLONN at the top
         if e:
             ax.errorbar(a, yk, xerr=e, fmt='none', ecolor=c, elinewidth=1.0, capsize=2)
         ax.plot(a, yk, 'o', ms=5.5, mfc=c if meas else 'white', mec=c, mew=1.3, zorder=3)
-        ax.text(a + e + 1.8, yk, f'{a:.1f}' + (f' ± {e:.1f}' if e else ''), va='center', fontsize=7, color=INK)
-    ax.axvline(100 / 3, color=INK, lw=0.8, ls=(0, (3, 2)))
-    ax.text(100 / 3 + 0.8, n - 0.55, 'random guess', fontsize=6.5, color=INK, va='top')
-    ax.set_yticks(range(n)); ax.set_yticklabels([r[0] for r in rows], fontsize=6.8, color=INK)
+        left = bound - 7 < a + e < bound                      # label left of the marker where it would cross the dotted line
+        ax.text(a - e - 1.8 if left else a + e + 1.8, yk, f'{a:.1f}' + (f' ± {e:.1f}' if e else ''), va='center',
+                ha='right' if left else 'left', fontsize=7, color=INK)
+    for x, ls, lab in ((100 / 3, (0, (3, 2)), 'Ph. enc. bound'), (bound, (0, (1, 1.5)), 'Amp. enc. bound')):
+        ax.axvline(x, color=INK, lw=0.8, ls=ls)
+        ax.text(x + 0.6, -0.5, f'{lab} ({x:.1f}%)', fontsize=6.2, color=INK, rotation=90, ha='left', va='bottom')
+    ax.set_yticks(range(n)); ax.set_yticklabels([r[0] for r in rows], fontsize=6.8, color=INK, linespacing=0.9)
     ax.set_xlim(30, 85); ax.set_ylim(-0.6, n - 0.4)
     ax.set_xlabel('Accuracy (%)'); ax.set_ylabel('Optics before detection', fontsize=7.5)
     ax.grid(axis='x', color=GRID, lw=0.5); ax.set_axisbelow(True); ax.tick_params(axis='y', length=0)
@@ -122,10 +135,11 @@ def fig_comparison(out='fig4_comparison'):
 def fig_orders(kmax=10, out='fig5_mode_order'):
     """Fig. 5: accuracy per detected photon against the highest pump-mode order k = m + n in the kernels, to k = kmax.
     Simulated (hollow, line): the ideal NLONN, one kernel per class optimised within all modes of order <= k with each
-    mode's modelled conversion (ideal_nlonn_orders.csv), with each experiment's order marked on the curve
+    mode's modelled conversion, trained on all training images
+    (full_training/ideal_nlonn_orders_all.csv, accuracy_450), with each experiment's order marked on the curve
     (open circles). Measured (filled): single shot, 1 sigma (accuracy_vs_mode_order.csv)."""
     R = read_csv('accuracy_vs_mode_order.csv')
-    model = [(int(r['max_order']), float(r['accuracy'])) for r in read_csv('ideal_nlonn_orders.csv')]
+    model = [(int(r['max_order']), float(r['accuracy_450'])) for r in read_csv('full_training/ideal_nlonn_orders_all.csv')]
     model = sorted(m for m in model if m[0] <= kmax)
     curve = dict(model)
     fig, ax = plt.subplots(figsize=(COL1, 2.45))
@@ -195,8 +209,9 @@ def fig_coherence(out='fig8_coherence'):
 
 def fig_training(out='fig9_training'):
     """App B: (a) the kernel design's training accuracy per fminunc iteration, without and with the 1 % leak floor;
-    (b) the ten-mode ideal NLONN's training accuracy per gradient step (design_history.csv, ideal_nlonn_training.csv)."""
-    H, I = _np('design_history.csv'), _np('ideal_nlonn_training.csv', 1)
+    (b) the ten-mode ideal NLONN's training accuracy per gradient step, trained on all training images
+    (design_history.csv, full_training/ideal_nlonn_training_all.csv)."""
+    H, I = _np('design_history.csv'), _np('full_training/ideal_nlonn_training_all.csv', 1)
     fig, axs = plt.subplots(1, 2, figsize=(COL2, 2.3))
     for fl, c, lab in ((0, BLUE, 'no leak floor'), (0.01, INK2, '1 % leak floor')):
         h = H[np.isclose(H[:, 0], fl)]; axs[0].plot(h[:, 1], 100 * h[:, 3], color=c, lw=1.3, label=lab)
@@ -214,7 +229,7 @@ def fig_phase_layers(out='fig6_phase_layers'):
     """App B: training and validation accuracy per epoch of the two phase layers trained in simulation
     (fourier_plane_layer_training.csv, object_plane_layer_training.csv)."""
     fig, ax = plt.subplots(figsize=(COL1, 2.2))
-    for f, c, name in (('fourier_plane_layer_training.csv', ORANGE, 'Fourier-plane layer'), ('object_plane_layer_training.csv', INK2, 'object-plane layer')):
+    for f, c, name in (('fourier_plane_layer_training.csv', ORANGE, 'Fourier-plane layer'), ('object_plane_layer_training.csv', INK2, 'Object-plane layer')):
         p = _np(f, 1)
         ax.plot(p[:, 0], 100 * p[:, 1], color=c, lw=1.3, label=f'{name}, training')
         ax.plot(p[:, 0], 100 * p[:, 2], color=c, lw=1.0, ls=(0, (3, 2)), label=f'{name}, validation')
@@ -225,8 +240,9 @@ def fig_phase_layers(out='fig6_phase_layers'):
 
 def fig_photons(out='fig10_photons'):
     """App C, Fig. 10: accuracy against detected photons per decision, the NLONN from its recorded clicks
-    (filled, 1 sigma) and the ideal NLONN from simulated photons (hollow); photon_number.csv."""
-    D = np.loadtxt(DATA / 'photon_number.csv', delimiter=',', skiprows=1, ndmin=2); k = D[:, 0]
+    (filled, 1 sigma) and the ideal NLONN, trained on all training images, from simulated photons (hollow);
+    full_training/photon_number_all.csv."""
+    D = np.loadtxt(DATA / 'full_training/photon_number_all.csv', delimiter=',', skiprows=1, ndmin=2); k = D[:, 0]
     fig, ax = plt.subplots(figsize=(COL1, 2.3))
     ax.axhline(100 / 3, color=INK, lw=0.8, ls=(0, (3, 2)))
     ax.text(1.05, 100 / 3 + 0.8, 'random guess', color=INK, fontsize=6.5, va='bottom')

@@ -1,15 +1,16 @@
-function [P_test, P_train, y_train] = ideal_kernel_probs(mn, classes, mnist_index, max_order)
+function [P_test, P_train, y_train] = ideal_kernel_probs(mn, classes, mnist_index, max_order, n_train)
 % IDEAL_KERNEL_PROBS  Kernel probabilities of the ideal NLONN (as ideal_nlonn.m, one mode set).
-%   One kernel per class, trained on 1000 training digits per class within the HG modes of order
+%   One kernel per class, trained on n_train digits per class (default 1000; Inf: all) within the HG modes of order
 %   <= max_order. P_test: kernels x images for the test digits mnist_index; P_train: the same for the
 %   training digits (labels y_train). Columns are normalized: the share of detected photons per kernel.
+    if nargin < 5, n_train = 1000; end
     p = model_params(); N = p.N;
     [B, idx] = crystal_kernels(p);
     sz = round(784 * 10.4e-6 / p.pitch); pre = floor((N - sz) / 2);
     map = zeros(N); map(pre + (1:sz), pre + (1:sz)) = imresize(reshape(1:784, 28, 28), [sz sz], 'nearest');
     map = map(:);
     g = exp(-(p.X.^2 + p.Y.^2) / p.signal_w0^2); g = g(:) / norm(g(:));
-    [Xtr, y_train] = subset(mn.training, classes, 1000);
+    [Xtr, y_train] = subset(mn.training, classes, n_train);
     [Xte, ~, ite] = subset(mn.test, classes, Inf);
     blk = find(any(Xte > 0, 2) | any(Xtr > 0, 2))'; nb = numel(blk);
     Bk = sparse(N^2, nb + 1);
