@@ -35,8 +35,9 @@ Without MATLAB, run `python run_all.py` from `python/` instead of step 1. It wri
 |---|---|
 | `v1` | the preprint, [arXiv:2611.35193v1](https://arxiv.org/abs/2611.35193v1) |
 | `thesis` | `v1` plus the comparisons of the PhD thesis: every model trained on all training images (Ch. 5) and on the NLONN's own training digits (App. C); see [code/README.md](code/README.md); and the Python port in `python/` |
+| `v2` | the preprint, [arXiv:2611.35193v2](https://arxiv.org/abs/2611.35193v2) |
 
-`main` is the latest version and matches the current manuscript: the models in the paper's comparisons are trained on all training images, as in the thesis, and Fig. 4 adds the camera for amplitude-encoded digits and its bound. The journal version, which will also be arXiv v2, will be tagged `v2`. To get the data and code of a version, check out its tag, e.g. `git checkout v1`.
+`main` is the latest version. `v2` matches arXiv v2: the models in the paper's comparisons are trained on all training images, as in the thesis, and Fig. 4 adds the camera for amplitude-encoded digits and its bound. To get the data and code of a version, check out its tag, e.g. `git checkout v1`.
 
 ## Licence
 
